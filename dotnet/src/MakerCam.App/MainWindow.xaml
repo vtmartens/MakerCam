@@ -39,6 +39,7 @@
                 <MenuItem Header="_Scale…" Tag="edit-scale" Click="Command_Click" />
                 <MenuItem Header="_Rotate…" Tag="edit-rotate" Click="Command_Click" />
                 <MenuItem Header="S_kew…" Tag="edit-skew" Click="Command_Click" />
+                <MenuItem Header="Center all _shapes at 0,0" Tag="edit-center-all" Click="Command_Click" />
                 <Separator />
                 <MenuItem Header="_Repair open paths…" Tag="edit-repair-open" Click="Command_Click" />
                 <Separator />

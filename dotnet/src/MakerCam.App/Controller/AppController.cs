@@ -2151,6 +2151,43 @@ public sealed class AppController
         _window.ShowToast(label, "success", 1800);
     }
 
+    private void CenterAllShapes()
+    {
+        if (Paths.Count == 0)
+        {
+            _window.ShowToast("There is nothing to center yet", "info", 2200);
+            return;
+        }
+        var bounds = Renderer.ContentBounds(Paths);
+        if (bounds is not { } b)
+        {
+            _window.ShowToast("Could not determine the drawing bounds", "info", 2400);
+            return;
+        }
+        var cx = (b.MinX + b.MaxX) / 2;
+        var cy = (b.MinY + b.MaxY) / 2;
+        if (Math.Abs(cx) < 1e-9 && Math.Abs(cy) < 1e-9)
+        {
+            _window.ShowToast("The drawing is already centered at 0,0", "info", 2200);
+            return;
+        }
+
+        PushUndo();
+        var translate = Geom.MatrixTranslate(-cx, -cy);
+        Paths = Paths.Select(p => Geom.TransformPath(p, translate)).ToList();
+        // Keep the drawing in the same place on screen; only the world origin moves.
+        Camera = new View(
+            Camera.PanX + cx * Camera.Zoom,
+            Camera.PanY - cy * Camera.Zoom,
+            Camera.Zoom);
+        _flattenCache.Clear();
+        RegenerateAll(true);
+        UpdateSelectionUI();
+        RequestRender();
+        var suffix = Paths.Count == 1 ? string.Empty : "s";
+        _window.ShowToast($"Centered {Paths.Count} shape{suffix} at 0,0", "success", 2200);
+    }
+
     private void ScaleDialog()
     {
         var center = SelectionCenter();
@@ -3229,6 +3266,9 @@ public sealed class AppController
                 break;
             case "edit-skew":
                 SkewDialog();
+                break;
+            case "edit-center-all":
+                CenterAllShapes();
                 break;
             case "edit-repair-open":
                 RepairOpenPathsDialog();

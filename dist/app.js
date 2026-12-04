@@ -9878,6 +9878,33 @@
       this.requestRender();
       showToast(label, "success", 1800);
     }
+    centerAllShapes() {
+      if (this.paths.length === 0) {
+        showToast("There is nothing to center yet", "info", 2200);
+        return;
+      }
+      const b = contentBounds(this.paths);
+      if (!b) {
+        showToast("Could not determine the drawing bounds", "info", 2400);
+        return;
+      }
+      const cx = (b.minX + b.maxX) / 2;
+      const cy = (b.minY + b.maxY) / 2;
+      if (Math.abs(cx) < 1e-9 && Math.abs(cy) < 1e-9) {
+        showToast("The drawing is already centered at 0,0", "info", 2200);
+        return;
+      }
+      this.pushUndo();
+      const translate = matrixTranslate(-cx, -cy);
+      this.paths = this.paths.map((p) => transformPath(p, translate));
+      this.view.panX += cx * this.view.zoom;
+      this.view.panY -= cy * this.view.zoom;
+      this.regenerateAll(true);
+      this.updateSelectionUI();
+      this.requestRender();
+      const count = this.paths.length;
+      showToast(`Centered ${count} shape${count === 1 ? "" : "s"} at 0,0`, "success", 2200);
+    }
     scaleDialog() {
       const center = this.selectionCenter();
       if (!center) {
@@ -10605,6 +10632,9 @@
           break;
         case "edit-skew":
           this.skewDialog();
+          break;
+        case "edit-center-all":
+          this.centerAllShapes();
           break;
         case "edit-repair-open":
           this.repairOpenPathsDialog();
