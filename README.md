@@ -97,6 +97,7 @@ The port preserves the original CAM model:
 - Insert circles, ellipses, rectangles, rounded rectangles, polygons, and stars.
 - Select, shift-select, marquee-select, move, copy/paste, delete.
 - Scale, rotate, and skew selections.
+- Center the entire drawing on the origin (0,0).
 - Pen tool for polylines.
 - Pan (Space / middle mouse / tool), wheel zoom, adaptive grid, snap, fit view.
 - Undo/redo history.
