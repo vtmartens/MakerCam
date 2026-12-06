@@ -10161,6 +10161,41 @@
         showToast(project.warnings.slice(0, 3).join(" "), "warning", 7e3);
       }
     }
+    resetProject() {
+      this.pushUndo();
+      this.paths = [];
+      this.operations = [];
+      this.selection.clear();
+      this.selectedOperationId = null;
+      this.nextPathId = 1;
+      this.nextOperationId = 1;
+      this.nestBoundaryId = null;
+      this.documentName = null;
+      this.hoverPathId = null;
+      this.penPoints = [];
+      this.penCursor = null;
+      this.rubberBand = null;
+      this.drag = null;
+      this.pendingSnapshot = null;
+      this.updateSelectionUI();
+      this.updateEmptyState();
+      this.updateDocumentTitle();
+      this.fit();
+    }
+    async closeProject() {
+      if (this.paths.length === 0 && !this.documentName) {
+        showToast("No project is open", "info", 2200);
+        return;
+      }
+      if (this.paths.length > 0) {
+        const close = await confirmDialog(
+          "Close the current project? Unsaved changes will be lost.",
+          "Close project"
+        );
+        if (!close) return;
+      }
+      this.resetProject();
+    }
     saveProject() {
       if (this.paths.length === 0) {
         showToast("There is nothing to save yet", "info", 2200);
@@ -10591,20 +10626,11 @@
           break;
         case "file-new":
           if (await confirmDialog("Start a new project? Unsaved changes will be lost.", "New project")) {
-            this.pushUndo();
-            this.paths = [];
-            this.operations = [];
-            this.selection.clear();
-            this.selectedOperationId = null;
-            this.nextPathId = 1;
-            this.nextOperationId = 1;
-            this.nestBoundaryId = null;
-            this.documentName = null;
-            this.updateSelectionUI();
-            this.updateEmptyState();
-            this.updateDocumentTitle();
-            this.fit();
+            this.resetProject();
           }
+          break;
+        case "file-close":
+          await this.closeProject();
           break;
         case "edit-undo":
           this.undo();

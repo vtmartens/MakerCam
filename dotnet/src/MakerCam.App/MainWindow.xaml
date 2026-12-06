@@ -25,6 +25,7 @@
                 <MenuItem Header="_Export G-code…" InputGestureText="Ctrl+E" Tag="file-export" Click="Command_Click" />
                 <Separator />
                 <MenuItem Header="_New project" Tag="file-new" Click="Command_Click" />
+                <MenuItem Header="_Close project" Tag="file-close" Click="Command_Click" />
             </MenuItem>
 
             <MenuItem Header="_Edit">
