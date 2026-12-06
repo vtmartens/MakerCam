@@ -2431,6 +2431,43 @@ public sealed class AppController
     private Dictionary<string, object?>? ShowDialog(DialogOptions options) =>
         DialogService.Show(_window, options);
 
+    private void CloseProject()
+    {
+        if (Paths.Count == 0 && Operations.Count == 0 && string.IsNullOrEmpty(_documentName))
+        {
+            _window.ShowToast("No project is open", "info", 2200);
+            return;
+        }
+        if (!ConfirmDiscard("closing this project")) return;
+        ResetProject();
+    }
+
+    private void ResetProject()
+    {
+        PushUndo();
+        Paths = new List<Path>();
+        Operations = new List<Operation>();
+        Selection.Clear();
+        SelectedOperationId = null;
+        _nextPathId = 1;
+        _nextOperationId = 1;
+        _nestBoundaryId = null;
+        _flattenCache.Clear();
+        _emptyStateDismissed = false;
+        _pageWidthMm = null;
+        _pageHeightMm = null;
+        _documentName = null;
+        _hoverPathId = null;
+        _hoverOperationId = null;
+        _rubberBand = null;
+        _penPoints.Clear();
+        _penCursor = null;
+        MarkClean();
+        UpdateSelectionUI();
+        UpdateEmptyState();
+        Fit();
+    }
+
     private void ImportSvg()
     {
         var dialog = new OpenFileDialog
@@ -3221,23 +3258,10 @@ public sealed class AppController
                     break;
                 }
 
-                PushUndo();
-                Paths = new List<Path>();
-                Operations = new List<Operation>();
-                Selection.Clear();
-                SelectedOperationId = null;
-                _nextPathId = 1;
-                _nextOperationId = 1;
-                _nestBoundaryId = null;
-                _flattenCache.Clear();
-                _emptyStateDismissed = false;
-                _pageWidthMm = null;
-                _pageHeightMm = null;
-                _documentName = null;
-                MarkClean();
-                UpdateSelectionUI();
-                UpdateEmptyState();
-                Fit();
+                ResetProject();
+                break;
+            case "file-close":
+                CloseProject();
                 break;
 
             case "edit-undo":

@@ -126,6 +126,7 @@ The port preserves the original CAM model:
   `-KeepComment`).
 - Project save as a normal SVG that also carries CAM parameters; it can be
   reopened here, and files written by the original MakerCam/PartKam are read too.
+- Close the current project to return to an empty canvas without quitting the app.
 
 **Nesting**
 - Choose a closed material boundary, then pack the generated toolpaths inside it
